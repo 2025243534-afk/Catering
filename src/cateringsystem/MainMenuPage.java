@@ -67,6 +67,11 @@ timer.start();
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         btnBookingDetails.setText("Booking Details");
+        btnBookingDetails.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBookingDetailsActionPerformed(evt);
+            }
+        });
 
         btnCustomer.setText("Customer");
 
@@ -204,6 +209,12 @@ timer.start();
         System.exit(0);
 }
     }//GEN-LAST:event_btnExitActionPerformed
+
+    private void btnBookingDetailsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBookingDetailsActionPerformed
+        // TODO add your handling code here:
+        new BookingDetailsPage().setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnBookingDetailsActionPerformed
 
     /**
      * @param args the command line arguments
