@@ -4,6 +4,7 @@
  */
 package cateringsystem;
 
+import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
 /**
@@ -16,9 +17,28 @@ public class CustomerForm extends javax.swing.JFrame {
      * Creates new form CustomerForm
      */
     public CustomerForm() {
+        
         initComponents();
+        DetailCustomerFile.loadToTable(getModel());
+        prepareNewCustomerId(); 
         
     }  
+    
+    private DefaultTableModel getModel() {
+        return (DefaultTableModel) tblCustList.getModel();
+    }
+
+    private void prepareNewCustomerId() {
+        txtCustID.setText(DetailCustomerFile.generateNextCustomerId());
+    }
+
+    private void clearFields() {
+        txtName.setText("");
+        txtPhoneNum.setText("");
+        txtAddress.setText("");
+        tblCustList.clearSelection();
+        prepareNewCustomerId();
+    }
     
    
       
@@ -226,6 +246,11 @@ public class CustomerForm extends javax.swing.JFrame {
                 return types [columnIndex];
             }
         });
+        tblCustList.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblCustListMouseClicked(evt);
+            }
+        });
         jScrollPane2.setViewportView(tblCustList);
 
         btnReturn.setBackground(new java.awt.Color(107, 17, 23));
@@ -246,7 +271,7 @@ public class CustomerForm extends javax.swing.JFrame {
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                         .addGroup(jPanel3Layout.createSequentialGroup()
-                            .addGap(118, 118, 118)
+                            .addGap(158, 158, 158)
                             .addComponent(btnSearch)
                             .addGap(18, 18, 18)
                             .addComponent(btnAdd)
@@ -344,37 +369,150 @@ public class CustomerForm extends javax.swing.JFrame {
 
     private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
         // TODO add your handling code here:
+        String customerID = txtCustID.getText().trim();
+        if (customerID.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Enter a Customer ID to search.");
+            return;
+        }
+
+        DefaultTableModel model = getModel();
+        for (int i = 0; i < model.getRowCount(); i++) {
+            Object val = model.getValueAt(i, 0);
+            if (val != null && val.toString().equalsIgnoreCase(customerID)) {
+                tblCustList.setRowSelectionInterval(i, i);
+                txtName.setText(String.valueOf(model.getValueAt(i, 1)));
+                txtPhoneNum.setText(String.valueOf(model.getValueAt(i, 2)));
+                txtAddress.setText(String.valueOf(model.getValueAt(i, 3)));
+                return;
+            }
+        }
+
+        JOptionPane.showMessageDialog(this, "Customer ID not found.");
         
 
     }//GEN-LAST:event_btnSearchActionPerformed
 
     private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
         // TODO add your handling code here:
+        String customerID = txtCustID.getText().trim();
+        String Name = txtName.getText().trim();
+        String PhoneNum = txtPhoneNum.getText().trim();
+        String Address = txtAddress.getText().trim().replace("\n", " ");
+
+        if (customerID.isEmpty() || Name.isEmpty() || PhoneNum.isEmpty() || Address.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please fill in Customer ID, Name, Phone Number, and Address.");
+            return;
+        }
+
+        DefaultTableModel model = getModel();
+        for (int i = 0; i < model.getRowCount(); i++) {
+            Object val = model.getValueAt(i, 0);
+            if (val != null && val.toString().equalsIgnoreCase(customerID)) {
+                JOptionPane.showMessageDialog(this, "Customer ID already exists.");
+                return;
+            }
+        }
+
+        model.addRow(new Object[]{customerID, Name, PhoneNum, Address});
+        if (DetailCustomerFile.saveTable(model)) {
+            JOptionPane.showMessageDialog(this, "Customer added and saved to customers.txt.");
+        } else {
+            JOptionPane.showMessageDialog(this, "Added to table, but failed to save to customers.txt.");
+        }
+        clearFields();
+        
   
     }//GEN-LAST:event_btnAddActionPerformed
 
     
     private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
         // TODO add your handling code here:
+        int row = tblCustList.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Search or select a row in the table first.");
+            return;
+        }
+
+        String id = txtCustID.getText().trim();
+        String name = txtName.getText().trim();
+        String phone = txtPhoneNum.getText().trim();
+        String address = txtAddress.getText().trim().replace("\n", " ");
+
+        if (id.isEmpty() || name.isEmpty() || phone.isEmpty() || address.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Fields cannot be empty.");
+            return;
+        }
+
+        DefaultTableModel model = getModel();
+        model.setValueAt(id, row, 0);
+        model.setValueAt(name, row, 1);
+        model.setValueAt(phone, row, 2);
+        model.setValueAt(address, row, 3);
+
+        if (DetailCustomerFile.saveTable(model)) {
+            JOptionPane.showMessageDialog(this, "Customer updated and saved to customers.txt.");
+        } else {
+            JOptionPane.showMessageDialog(this, "Updated in table, but failed to save to customers.txt.");
+        }
+        clearFields();
      
         
     }//GEN-LAST:event_btnUpdateActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
         // TODO add your handling code here:
+        int row = tblCustList.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Select a row to delete.");
+            return;
+        }
+
+        int confirm = JOptionPane.showConfirmDialog(
+            this,
+            "Delete this customer record?",
+            "Confirm Delete",
+            JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            DefaultTableModel model = getModel();
+            model.removeRow(row);
+            DetailCustomerFile.saveTable(model);
+            clearFields();
+        }
        
     }//GEN-LAST:event_btnDeleteActionPerformed
 
     private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
         // TODO add your handling code here:
+        if (DetailCustomerFile.saveTable(getModel())) {
+            JOptionPane.showMessageDialog(this, "Saved to customers.txt");
+        } else {
+            JOptionPane.showMessageDialog(this, "Failed to save to customers.txt");
+        }
     
     }//GEN-LAST:event_btnSaveActionPerformed
 
     private void btnReturnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReturnActionPerformed
         // TODO add your handling code here:
-        
-        
+        MainMenuPage mainForm = new MainMenuPage();
+        mainForm.setVisible(true);
+        this.dispose();
+           
     }//GEN-LAST:event_btnReturnActionPerformed
+
+    private void tblCustListMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblCustListMouseClicked
+        // TODO add your handling code here:
+        int row = tblCustList.getSelectedRow();
+        if (row == -1) return;
+
+        DefaultTableModel model = getModel();
+        txtCustID.setText(String.valueOf(model.getValueAt(row, 0)));
+        txtName.setText(String.valueOf(model.getValueAt(row, 1)));
+        txtPhoneNum.setText(String.valueOf(model.getValueAt(row, 2)));
+        txtAddress.setText(String.valueOf(model.getValueAt(row, 3)));
+    
+    }//GEN-LAST:event_tblCustListMouseClicked
 
     /**
      * @param args the command line arguments
@@ -396,13 +534,24 @@ public class CustomerForm extends javax.swing.JFrame {
             java.util.logging.Logger.getLogger(CustomerForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
         //</editor-fold>
-        
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(CustomerForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        }
         //</editor-fold>
 
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> {
-            
+            new CustomerForm().setVisible(true);
         });
+        
+        
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -433,7 +582,5 @@ public class CustomerForm extends javax.swing.JFrame {
     private javax.swing.JTextField txtPhoneNum;
     // End of variables declaration//GEN-END:variables
 
-    private DefaultTableModel getModel() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
+   
 }
