@@ -488,7 +488,7 @@ public class BookingDetailsPage extends javax.swing.JFrame {
 
     private void btnReturnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReturnActionPerformed
         // TODO add your handling code here:
-        new MenuListPage().setVisible(true);
+        new MainMenuPage().setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btnReturnActionPerformed
 
