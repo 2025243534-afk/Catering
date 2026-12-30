@@ -3,6 +3,15 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package cateringsystem;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 
 /**
  *
@@ -19,6 +28,72 @@ private void showCurrentReceipt() {
     txtReceipt.setText(String.format("RCP%04d", receiptCounter));
 }
 
+private static final String FILE_NAME = "transactions.txt";
+
+private void loadLastReceiptNumber() {
+    File file = new File(FILE_NAME);
+    if (!file.exists()) {
+        return;
+    }
+
+    String lastReceipt = null;
+    try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+        String line;
+        while ((line = reader.readLine()) != null) {
+            if (!line.trim().isEmpty()) {
+                String[] parts = line.split("\\|");
+                if (parts.length > 0 && parts[0].startsWith("RCP")) {
+                    lastReceipt = parts[0].trim();
+                }
+            }
+        }
+        if (lastReceipt != null) {
+            int lastNum = Integer.parseInt(lastReceipt.substring(3));
+            receiptCounter = lastNum + 1;
+        }
+    } catch (IOException | NumberFormatException e) {
+        JOptionPane.showMessageDialog(this, "Failed to  read the last receipt number: " + e.getMessage());
+    }
+}
+
+private boolean saveTransactionToFile() {
+    DefaultTableModel model = (DefaultTableModel) tblSelected.getModel();
+    StringBuilder items = new StringBuilder();
+
+    for (int i = 0; i < model.getRowCount(); i++) {
+        Object pkg = model.getValueAt(i, 0);
+        Object qty = model.getValueAt(i, 1);
+        if (pkg == null || qty == null) {
+            continue;
+        }
+        if (items.length() > 0) {
+            items.append(", ");
+        }
+        items.append(pkg.toString().trim()).append(" x").append(qty.toString().trim());
+    }
+
+    if (items.length() == 0) {
+        JOptionPane.showMessageDialog(this, "Please choose at least 1 package.");
+        return false;
+    }
+
+    String record = txtReceipt.getText().trim()
+            + " | " + items
+            + " | Total: RM " + txtTotal.getText().trim()
+            + " | Pay: RM " + txtPay.getText().trim()
+            + " | Balance: RM " + txtBalance.getText().trim();
+
+    try (BufferedWriter writer = new BufferedWriter(new FileWriter(FILE_NAME, true))) {
+        writer.write(record);
+        writer.newLine();
+        return true;
+    } catch (IOException e) {
+        JOptionPane.showMessageDialog(this, "Failed to save the transaction: " + e.getMessage());
+        return false;
+    }
+}
+
+
 private void startNewTransaction() {
     receiptCounter++;
     showCurrentReceipt();
@@ -34,6 +109,7 @@ private void startNewTransaction() {
 
     public TransactionForm() {
         initComponents();
+        receiptCounter = DetailTransaction.getNextReceiptNumber();
         showCurrentReceipt();
     }
 
@@ -418,8 +494,43 @@ txtQuantity.setText("");
     }//GEN-LAST:event_txtPayKeyReleased
 
     private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
-        // TODO add your handling code here:
-        startNewTransaction();
+        // TODO add your handling code here
+        javax.swing.table.DefaultTableModel model =
+                (javax.swing.table.DefaultTableModel) tblSelected.getModel();
+        StringBuilder items = new StringBuilder();
+
+        for (int i = 0; i < model.getRowCount(); i++) {
+            Object pkg = model.getValueAt(i, 0);
+            Object qty = model.getValueAt(i, 1);
+            if (pkg == null || qty == null) {
+                continue;
+            }
+            if (items.length() > 0) {
+                items.append(", ");
+            }
+            items.append(pkg.toString().trim()).append(" x").append(qty.toString().trim());
+        }
+
+        if (items.length() == 0) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Please select at least one package first.");
+            return;
+        }
+
+        try {
+            DetailTransaction.save(
+                    txtReceipt.getText().trim(),
+                    items.toString(),
+                    txtTotal.getText().trim(),
+                    txtPay.getText().trim(),
+                    txtBalance.getText().trim()
+            );
+            javax.swing.JOptionPane.showMessageDialog(this, "Transaction " + txtReceipt.getText() + " saved.");
+            startNewTransaction();
+        } catch (java.io.IOException e) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Failed to save file: " + e.getMessage());
+        }
+    }
+
     }//GEN-LAST:event_btnSaveActionPerformed
 
     /**
