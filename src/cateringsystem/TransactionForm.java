@@ -529,7 +529,6 @@ txtQuantity.setText("");
         } catch (java.io.IOException e) {
             javax.swing.JOptionPane.showMessageDialog(this, "Failed to save file: " + e.getMessage());
         }
-    }
 
     }//GEN-LAST:event_btnSaveActionPerformed
 
