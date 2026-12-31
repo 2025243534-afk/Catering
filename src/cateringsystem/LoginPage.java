@@ -30,13 +30,13 @@ setTitle("Catering Ordering System - Login");
     private void initComponents() {
 
         jLabel2 = new javax.swing.JLabel();
-        txtUsername = new javax.swing.JTextField();
+        txtStaffID = new javax.swing.JTextField();
         jLabel3 = new javax.swing.JLabel();
         txtPassword = new javax.swing.JPasswordField();
         btnLogin = new javax.swing.JButton();
         btnClear = new javax.swing.JButton();
         btnExit = new javax.swing.JButton();
-        jLabel1 = new javax.swing.JLabel();
+        Staff = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -48,8 +48,8 @@ setTitle("Catering Ordering System - Login");
         jLabel2.setText("Staff Login");
         getContentPane().add(jLabel2);
         jLabel2.setBounds(390, 130, 120, 29);
-        getContentPane().add(txtUsername);
-        txtUsername.setBounds(390, 200, 210, 22);
+        getContentPane().add(txtStaffID);
+        txtStaffID.setBounds(390, 200, 210, 22);
 
         jLabel3.setFont(new java.awt.Font("Verdana", 0, 12)); // NOI18N
         jLabel3.setText("Password:");
@@ -93,10 +93,10 @@ setTitle("Catering Ordering System - Login");
         getContentPane().add(btnExit);
         btnExit.setBounds(500, 310, 90, 30);
 
-        jLabel1.setFont(new java.awt.Font("Verdana", 0, 12)); // NOI18N
-        jLabel1.setText("Username:");
-        getContentPane().add(jLabel1);
-        jLabel1.setBounds(290, 200, 69, 16);
+        Staff.setFont(new java.awt.Font("Verdana", 0, 12)); // NOI18N
+        Staff.setText("Staff ID:");
+        getContentPane().add(Staff);
+        Staff.setBounds(290, 200, 52, 16);
 
         jLabel4.setIcon(new javax.swing.ImageIcon("C:\\Users\\This PC\\Downloads\\bgf.jpg")); // NOI18N
         getContentPane().add(jLabel4);
@@ -107,11 +107,12 @@ setTitle("Catering Ordering System - Login");
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
         // TODO add your handling code here:
-        String userID = txtUsername.getText().trim();
+        String staffID = txtStaffID.getText().trim();
         String password = new String(txtPassword.getPassword()).trim();
 
+
 // Validate empty fields
-if (userID.isEmpty() || password.isEmpty()) {
+if (staffID.isEmpty() || password.isEmpty()) {
     JOptionPane.showMessageDialog(this,
             "Please enter both User ID and Password.",
             "Validation Error",
@@ -120,12 +121,12 @@ if (userID.isEmpty() || password.isEmpty()) {
 }
 
 // Hardcoded credentials for educational lab purposes only
-if (UserAccount.login(userID, password)) {
+if (UserAccount.login(staffID, password)) {
     JOptionPane.showMessageDialog(this,
             "Login Successful! Welcome to Café Ordering System.",
             "Success",
             JOptionPane.INFORMATION_MESSAGE);
-            MainMenuPage main = new MainMenuPage(userID);
+            MainMenuPage main = new MainMenuPage(staffID);
             main.setVisible(true);
             this.dispose(); // Close LoginForm
 } else {
@@ -134,15 +135,15 @@ if (UserAccount.login(userID, password)) {
             "Login Failed",
             JOptionPane.ERROR_MESSAGE);
     txtPassword.setText("");
-    txtUsername.requestFocus();
+    txtStaffID.requestFocus();
 }
     }//GEN-LAST:event_btnLoginActionPerformed
 
     private void btnClearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearActionPerformed
         // TODO add your handling code here:
-        txtUsername.setText("");
+        txtStaffID.setText("");
         txtPassword.setText("");
-        txtUsername.requestFocus();
+        txtStaffID.requestFocus();
     }//GEN-LAST:event_btnClearActionPerformed
 
     private void btnExitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExitActionPerformed
@@ -192,14 +193,14 @@ if (UserAccount.login(userID, password)) {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel Staff;
     private javax.swing.JButton btnClear;
     private javax.swing.JButton btnExit;
     private javax.swing.JButton btnLogin;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JPasswordField txtPassword;
-    private javax.swing.JTextField txtUsername;
+    private javax.swing.JTextField txtStaffID;
     // End of variables declaration//GEN-END:variables
 }

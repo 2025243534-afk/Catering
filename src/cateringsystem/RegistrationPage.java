@@ -33,9 +33,8 @@ setTitle("Catering Ordering System - Registration");
         txtStaffID = new javax.swing.JTextField();
         jLabel1 = new javax.swing.JLabel();
         txtPhoneNumber = new javax.swing.JTextField();
-        lblUsername = new javax.swing.JLabel();
         lblPassword = new javax.swing.JLabel();
-        txtUsername = new javax.swing.JTextField();
+        txtSupervisorID = new javax.swing.JTextField();
         txtPassword = new javax.swing.JPasswordField();
         jLabel2 = new javax.swing.JLabel();
         lblName = new javax.swing.JLabel();
@@ -44,46 +43,50 @@ setTitle("Catering Ordering System - Registration");
         btnClear = new javax.swing.JButton();
         lblStaffID = new javax.swing.JLabel();
         btnExit = new javax.swing.JButton();
+        jLabel4 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
+        cmbStaffRole = new javax.swing.JComboBox<>();
+        jPanel1 = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(null);
         getContentPane().add(txtStaffID);
-        txtStaffID.setBounds(390, 210, 224, 22);
+        txtStaffID.setBounds(400, 320, 224, 22);
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jLabel1.setText("Phone Number:");
         getContentPane().add(jLabel1);
-        jLabel1.setBounds(290, 250, 96, 20);
+        jLabel1.setBounds(300, 360, 96, 20);
         getContentPane().add(txtPhoneNumber);
-        txtPhoneNumber.setBounds(390, 250, 225, 22);
-
-        lblUsername.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        lblUsername.setText("Username:");
-        getContentPane().add(lblUsername);
-        lblUsername.setBounds(290, 290, 65, 20);
+        txtPhoneNumber.setBounds(400, 360, 225, 22);
 
         lblPassword.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblPassword.setText("Password:");
         getContentPane().add(lblPassword);
-        lblPassword.setBounds(290, 330, 61, 20);
-        getContentPane().add(txtUsername);
-        txtUsername.setBounds(390, 290, 225, 22);
+        lblPassword.setBounds(300, 480, 61, 20);
+
+        txtSupervisorID.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtSupervisorIDActionPerformed(evt);
+            }
+        });
+        getContentPane().add(txtSupervisorID);
+        txtSupervisorID.setBounds(400, 440, 225, 22);
 
         txtPassword.setEchoChar('*');
         getContentPane().add(txtPassword);
-        txtPassword.setBounds(390, 330, 225, 22);
+        txtPassword.setBounds(400, 480, 225, 22);
 
         jLabel2.setFont(new java.awt.Font("Trebuchet MS", 1, 24)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(107, 17, 23));
         jLabel2.setText("Staff Registration");
         getContentPane().add(jLabel2);
-        jLabel2.setBounds(360, 90, 210, 29);
+        jLabel2.setBounds(370, 200, 210, 29);
 
         lblName.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblName.setText("Staff Name:");
         getContentPane().add(lblName);
-        lblName.setBounds(290, 170, 70, 20);
+        lblName.setBounds(300, 280, 70, 20);
 
         btnRegister.setBackground(new java.awt.Color(107, 17, 23));
         btnRegister.setForeground(new java.awt.Color(255, 255, 255));
@@ -94,9 +97,9 @@ setTitle("Catering Ordering System - Registration");
             }
         });
         getContentPane().add(btnRegister);
-        btnRegister.setBounds(310, 390, 90, 30);
+        btnRegister.setBounds(300, 570, 90, 30);
         getContentPane().add(txtName);
-        txtName.setBounds(390, 170, 224, 22);
+        txtName.setBounds(400, 280, 224, 22);
 
         btnClear.setBackground(new java.awt.Color(107, 17, 23));
         btnClear.setForeground(new java.awt.Color(255, 255, 255));
@@ -107,12 +110,12 @@ setTitle("Catering Ordering System - Registration");
             }
         });
         getContentPane().add(btnClear);
-        btnClear.setBounds(410, 390, 90, 30);
+        btnClear.setBounds(420, 570, 90, 30);
 
         lblStaffID.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblStaffID.setText("Staff ID:");
         getContentPane().add(lblStaffID);
-        lblStaffID.setBounds(290, 210, 48, 20);
+        lblStaffID.setBounds(300, 320, 48, 20);
 
         btnExit.setBackground(new java.awt.Color(107, 17, 23));
         btnExit.setForeground(new java.awt.Color(255, 255, 255));
@@ -123,11 +126,25 @@ setTitle("Catering Ordering System - Registration");
             }
         });
         getContentPane().add(btnExit);
-        btnExit.setBounds(510, 390, 90, 30);
+        btnExit.setBounds(540, 570, 90, 30);
 
-        jLabel3.setIcon(new javax.swing.ImageIcon("C:\\Users\\This PC\\Downloads\\bgf.jpg")); // NOI18N
+        jLabel4.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        jLabel4.setText("Staff Role:");
+        getContentPane().add(jLabel4);
+        jLabel4.setBounds(300, 400, 70, 20);
+
+        jLabel3.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        jLabel3.setText("Supervisor ID:");
         getContentPane().add(jLabel3);
-        jLabel3.setBounds(0, 0, 920, 550);
+        jLabel3.setBounds(300, 440, 110, 20);
+
+        cmbStaffRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Waiter", "Chef", "Manager" }));
+        getContentPane().add(cmbStaffRole);
+        cmbStaffRole.setBounds(400, 400, 140, 22);
+
+        jPanel1.setBackground(new java.awt.Color(246, 237, 217));
+        getContentPane().add(jPanel1);
+        jPanel1.setBounds(-50, 0, 1020, 810);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -145,31 +162,35 @@ setTitle("Catering Ordering System - Registration");
 
     private void btnClearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearActionPerformed
         // TODO add your handling code here:
-        txtUsername.setText("");
-        txtPassword.setText("");
+        
         txtName.setText("");
         txtStaffID.setText("");
         txtPhoneNumber.setText("");
+        cmbStaffRole.setSelectedIndex(0);
+        txtSupervisorID.setText("");
         
-        txtUsername.requestFocus();
+        txtPassword.setText("");
+        txtStaffID.requestFocus();
     }//GEN-LAST:event_btnClearActionPerformed
 
     private void btnRegisterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegisterActionPerformed
         // TODO add your handling code here:
-         String username = txtUsername.getText().trim();
-         String password = new String(txtPassword.getPassword()).trim();
+         
          String name = txtName.getText().trim();
          String phoneNum = txtPhoneNumber.getText().trim();
          String staffID= txtStaffID.getText().trim();
+         String staffRole = cmbStaffRole.getSelectedItem().toString();
+         String supervisorID = txtSupervisorID.getText().trim();
+         String password = new String(txtPassword.getPassword()).trim();
+         
 
-// Validate empty fields
-    if (username.isEmpty() || password.isEmpty()|| name.isEmpty()||phoneNum.isEmpty()||staffID.isEmpty()) {
+    if (staffID.isEmpty() || password.isEmpty()|| name.isEmpty()||phoneNum.isEmpty()||staffRole.isEmpty()||supervisorID.isEmpty()) {
         JOptionPane.showMessageDialog(this,
             "Please enter all details.",
             "Validation Error",
             JOptionPane.WARNING_MESSAGE);}
      else {
-    if (UserAccount.register(name, staffID, phoneNum, username, password)) {
+    if (UserAccount.register(name, staffID, phoneNum, staffRole, supervisorID, password)) {
 
         JOptionPane.showMessageDialog(this,
             "Registration successful!");
@@ -186,6 +207,10 @@ setTitle("Catering Ordering System - Registration");
     }
 }
     }//GEN-LAST:event_btnRegisterActionPerformed
+
+    private void txtSupervisorIDActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSupervisorIDActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtSupervisorIDActionPerformed
 
     /**
      * @param args the command line arguments
@@ -226,17 +251,19 @@ setTitle("Catering Ordering System - Registration");
     private javax.swing.JButton btnClear;
     private javax.swing.JButton btnExit;
     private javax.swing.JButton btnRegister;
+    private javax.swing.JComboBox<String> cmbStaffRole;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JPanel jPanel1;
     private javax.swing.JLabel lblName;
     private javax.swing.JLabel lblPassword;
     private javax.swing.JLabel lblStaffID;
-    private javax.swing.JLabel lblUsername;
     private javax.swing.JTextField txtName;
     private javax.swing.JPasswordField txtPassword;
     private javax.swing.JTextField txtPhoneNumber;
     private javax.swing.JTextField txtStaffID;
-    private javax.swing.JTextField txtUsername;
+    private javax.swing.JTextField txtSupervisorID;
     // End of variables declaration//GEN-END:variables
 }

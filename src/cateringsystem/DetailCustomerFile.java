@@ -41,7 +41,7 @@ public class DetailCustomerFile {
     }
 
     // Tulis semula seluruh jadual ke customers.txt (sesuai untuk Add / Update / Delete / Save)
-    public static void saveTable(DefaultTableModel model) {
+    public static boolean saveTable(DefaultTableModel model) {
         try (PrintWriter outPW = new PrintWriter(new FileWriter(FILE_NAME, false))) {
             for (int i = 0; i < model.getRowCount(); i++) {
                 Object idObj = model.getValueAt(i, 0);
@@ -55,11 +55,18 @@ public class DetailCustomerFile {
 
                 outPW.println(customerID + ";" + Name + ";" + PhoneNum + ";" + Address);
             }
+            if (outPW.checkError()) {
+            return false;
+        }
+
+        return true;
+
         } catch (IOException e) {
             System.out.println("Error writing file: " + e);
+            return false;
         }
     }
-
+    
     public static boolean customerIdExists(String id) {
         File file = new File(FILE_NAME);
         if (!file.exists()) {
