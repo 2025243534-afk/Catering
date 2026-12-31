@@ -3,18 +3,10 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package cateringsystem;
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
-import javax.swing.JOptionPane;
-import javax.swing.table.DefaultTableModel;
 
 
 /**
- *
+ *f^
  * @author User
  */
 public class TransactionForm extends javax.swing.JFrame {
@@ -26,71 +18,6 @@ public class TransactionForm extends javax.swing.JFrame {
 
 private void showCurrentReceipt() {
     txtReceipt.setText(String.format("RCP%04d", receiptCounter));
-}
-
-private static final String FILE_NAME = "transactions.txt";
-
-private void loadLastReceiptNumber() {
-    File file = new File(FILE_NAME);
-    if (!file.exists()) {
-        return;
-    }
-
-    String lastReceipt = null;
-    try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
-        String line;
-        while ((line = reader.readLine()) != null) {
-            if (!line.trim().isEmpty()) {
-                String[] parts = line.split("\\|");
-                if (parts.length > 0 && parts[0].startsWith("RCP")) {
-                    lastReceipt = parts[0].trim();
-                }
-            }
-        }
-        if (lastReceipt != null) {
-            int lastNum = Integer.parseInt(lastReceipt.substring(3));
-            receiptCounter = lastNum + 1;
-        }
-    } catch (IOException | NumberFormatException e) {
-        JOptionPane.showMessageDialog(this, "Failed to  read the last receipt number: " + e.getMessage());
-    }
-}
-
-private boolean saveTransactionToFile() {
-    DefaultTableModel model = (DefaultTableModel) tblSelected.getModel();
-    StringBuilder items = new StringBuilder();
-
-    for (int i = 0; i < model.getRowCount(); i++) {
-        Object pkg = model.getValueAt(i, 0);
-        Object qty = model.getValueAt(i, 1);
-        if (pkg == null || qty == null) {
-            continue;
-        }
-        if (items.length() > 0) {
-            items.append(", ");
-        }
-        items.append(pkg.toString().trim()).append(" x").append(qty.toString().trim());
-    }
-
-    if (items.length() == 0) {
-        JOptionPane.showMessageDialog(this, "Please choose at least 1 package.");
-        return false;
-    }
-
-    String record = txtReceipt.getText().trim()
-            + " | " + items
-            + " | Total: RM " + txtTotal.getText().trim()
-            + " | Pay: RM " + txtPay.getText().trim()
-            + " | Balance: RM " + txtBalance.getText().trim();
-
-    try (BufferedWriter writer = new BufferedWriter(new FileWriter(FILE_NAME, true))) {
-        writer.write(record);
-        writer.newLine();
-        return true;
-    } catch (IOException e) {
-        JOptionPane.showMessageDialog(this, "Failed to save the transaction: " + e.getMessage());
-        return false;
-    }
 }
 
 
@@ -147,6 +74,7 @@ private void startNewTransaction() {
         jLabel13 = new javax.swing.JLabel();
         jLabel14 = new javax.swing.JLabel();
         btnSave = new javax.swing.JButton();
+        btnReturn = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -301,6 +229,11 @@ private void startNewTransaction() {
 
         txtBalance.setEditable(false);
         txtBalance.setFont(new java.awt.Font("Times New Roman", 1, 20)); // NOI18N
+        txtBalance.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtBalanceActionPerformed(evt);
+            }
+        });
 
         txtReceipt.setEditable(false);
         txtReceipt.setFont(new java.awt.Font("Times New Roman", 1, 20)); // NOI18N
@@ -322,6 +255,16 @@ private void startNewTransaction() {
         btnSave.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnSaveActionPerformed(evt);
+            }
+        });
+
+        btnReturn.setBackground(new java.awt.Color(107, 17, 23));
+        btnReturn.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        btnReturn.setForeground(new java.awt.Color(255, 255, 255));
+        btnReturn.setText("Return");
+        btnReturn.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnReturnActionPerformed(evt);
             }
         });
 
@@ -378,9 +321,13 @@ private void startNewTransaction() {
                                 .addComponent(jLabel13, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(txtReceipt)))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(btnSave)
                         .addContainerGap())))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnSave)
+                .addGap(18, 18, 18)
+                .addComponent(btnReturn)
+                .addContainerGap())
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -423,9 +370,12 @@ private void startNewTransaction() {
                                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                                     .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(jLabel13)
-                                    .addComponent(txtReceipt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(btnSave))))
-                        .addContainerGap(68, Short.MAX_VALUE))
+                                    .addComponent(txtReceipt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                        .addGap(18, 18, 18)
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(btnReturn)
+                            .addComponent(btnSave))
+                        .addContainerGap(27, Short.MAX_VALUE))
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addGap(84, 84, 84)
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -529,9 +479,18 @@ txtQuantity.setText("");
         } catch (java.io.IOException e) {
             javax.swing.JOptionPane.showMessageDialog(this, "Failed to save file: " + e.getMessage());
         }
-    }
 
     }//GEN-LAST:event_btnSaveActionPerformed
+
+    private void txtBalanceActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBalanceActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtBalanceActionPerformed
+
+    private void btnReturnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReturnActionPerformed
+        // TODO add your handling code here:
+         new MainMenuPage().setVisible(true); // Tukar 'MainMenu' kepada nama JFrame Main Menu anda
+        this.dispose();
+    }//GEN-LAST:event_btnReturnActionPerformed
 
     /**
      * @param args the command line arguments
@@ -569,6 +528,7 @@ txtQuantity.setText("");
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnReturn;
     private javax.swing.JButton btnSave;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel11;
