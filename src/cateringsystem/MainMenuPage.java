@@ -12,7 +12,7 @@ import javax.swing.JOptionPane;
  * @author This PC
  */
 public class MainMenuPage extends javax.swing.JFrame {
-    
+    private static String loggedInUser = "Guest"; 
     /**
      * Creates new form MainMenuPage
      */
@@ -21,6 +21,7 @@ public class MainMenuPage extends javax.swing.JFrame {
         setLocationRelativeTo(null);
         setTitle("Catering Ordering System - Main Menu");
         
+        loggedInUser = currentUser;
         lblCurrentUser.setText(currentUser);
         lblDate.setText(LocalDate.now().format(DateTimeFormatter.ofPattern ("dd/MM/yyyy")));
         javax.swing.Timer timer = new javax.swing.Timer(1000,
@@ -39,9 +40,9 @@ public class MainMenuPage extends javax.swing.JFrame {
 timer.start();
     }
 
-    MainMenuPage() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
+    public MainMenuPage() {
+    this(loggedInUser);
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
