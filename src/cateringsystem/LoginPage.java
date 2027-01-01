@@ -43,22 +43,22 @@ setTitle("Catering Ordering System - Login");
         setBackground(new java.awt.Color(204, 0, 0));
         getContentPane().setLayout(null);
 
-        jLabel2.setFont(new java.awt.Font("Trebuchet MS", 1, 24)); // NOI18N
+        jLabel2.setFont(new java.awt.Font("Trebuchet MS", 1, 36)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(107, 17, 23));
         jLabel2.setText("Staff Login");
         getContentPane().add(jLabel2);
-        jLabel2.setBounds(390, 130, 120, 29);
+        jLabel2.setBounds(590, 180, 230, 42);
         getContentPane().add(txtStaffID);
-        txtStaffID.setBounds(390, 200, 210, 22);
+        txtStaffID.setBounds(630, 290, 210, 22);
 
         jLabel3.setFont(new java.awt.Font("Verdana", 0, 12)); // NOI18N
         jLabel3.setText("Password:");
         getContentPane().add(jLabel3);
-        jLabel3.setBounds(290, 240, 67, 16);
+        jLabel3.setBounds(540, 350, 67, 16);
 
         txtPassword.setEchoChar('*');
         getContentPane().add(txtPassword);
-        txtPassword.setBounds(390, 240, 210, 22);
+        txtPassword.setBounds(630, 350, 210, 22);
 
         btnLogin.setBackground(new java.awt.Color(107, 17, 23));
         btnLogin.setForeground(new java.awt.Color(255, 255, 255));
@@ -69,7 +69,7 @@ setTitle("Catering Ordering System - Login");
             }
         });
         getContentPane().add(btnLogin);
-        btnLogin.setBounds(300, 310, 90, 30);
+        btnLogin.setBounds(520, 410, 90, 30);
 
         btnClear.setBackground(new java.awt.Color(107, 17, 23));
         btnClear.setForeground(new java.awt.Color(255, 255, 255));
@@ -80,7 +80,7 @@ setTitle("Catering Ordering System - Login");
             }
         });
         getContentPane().add(btnClear);
-        btnClear.setBounds(400, 310, 90, 30);
+        btnClear.setBounds(670, 410, 90, 30);
 
         btnExit.setBackground(new java.awt.Color(107, 17, 23));
         btnExit.setForeground(new java.awt.Color(255, 255, 255));
@@ -91,16 +91,16 @@ setTitle("Catering Ordering System - Login");
             }
         });
         getContentPane().add(btnExit);
-        btnExit.setBounds(500, 310, 90, 30);
+        btnExit.setBounds(810, 410, 90, 30);
 
         Staff.setFont(new java.awt.Font("Verdana", 0, 12)); // NOI18N
         Staff.setText("Staff ID:");
         getContentPane().add(Staff);
-        Staff.setBounds(290, 200, 52, 16);
+        Staff.setBounds(540, 290, 52, 16);
 
-        jLabel4.setIcon(new javax.swing.ImageIcon("C:\\Users\\This PC\\Downloads\\bgf.jpg")); // NOI18N
+        jLabel4.setIcon(new javax.swing.ImageIcon("C:\\Users\\This PC\\Downloads\\bg main.jpg")); // NOI18N
         getContentPane().add(jLabel4);
-        jLabel4.setBounds(-20, 0, 900, 550);
+        jLabel4.setBounds(-20, 0, 1370, 700);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents

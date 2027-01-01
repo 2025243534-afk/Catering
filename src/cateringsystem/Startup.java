@@ -37,6 +37,7 @@ setTitle("Catering Ordering System - Start-up");
         btnExit = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
         btnRegister = new javax.swing.JButton();
+        jLabel3 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -53,7 +54,7 @@ setTitle("Catering Ordering System - Start-up");
             }
         });
         getContentPane().add(btnLogin);
-        btnLogin.setBounds(620, 320, 110, 30);
+        btnLogin.setBounds(680, 430, 110, 30);
 
         btnExit.setBackground(new java.awt.Color(107, 17, 23));
         btnExit.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
@@ -65,12 +66,12 @@ setTitle("Catering Ordering System - Start-up");
             }
         });
         getContentPane().add(btnExit);
-        btnExit.setBounds(760, 320, 110, 30);
+        btnExit.setBounds(620, 490, 110, 30);
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 3, 24)); // NOI18N
-        jLabel1.setText("Welcome to Haji Said Catering !");
+        jLabel1.setText("WELCOME TO");
         getContentPane().add(jLabel1);
-        jLabel1.setBounds(490, 230, 380, 70);
+        jLabel1.setBounds(590, 210, 190, 70);
 
         btnRegister.setBackground(new java.awt.Color(107, 17, 23));
         btnRegister.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
@@ -82,11 +83,16 @@ setTitle("Catering Ordering System - Start-up");
             }
         });
         getContentPane().add(btnRegister);
-        btnRegister.setBounds(480, 320, 110, 30);
+        btnRegister.setBounds(560, 430, 110, 30);
 
-        jLabel2.setIcon(new javax.swing.ImageIcon("C:\\Users\\This PC\\Downloads\\bg (2).jpg")); // NOI18N
+        jLabel3.setFont(new java.awt.Font("Segoe UI", 3, 24)); // NOI18N
+        jLabel3.setText("HAJI SAID CATERING!");
+        getContentPane().add(jLabel3);
+        jLabel3.setBounds(550, 280, 280, 100);
+
+        jLabel2.setIcon(new javax.swing.ImageIcon("C:\\Users\\This PC\\Downloads\\bg real.jpg")); // NOI18N
         getContentPane().add(jLabel2);
-        jLabel2.setBounds(0, 0, 900, 530);
+        jLabel2.setBounds(0, 0, 1340, 750);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -157,5 +163,6 @@ setTitle("Catering Ordering System - Start-up");
     private javax.swing.JButton btnRegister;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
     // End of variables declaration//GEN-END:variables
 }

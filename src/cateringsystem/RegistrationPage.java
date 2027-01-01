@@ -46,24 +46,24 @@ setTitle("Catering Ordering System - Registration");
         jLabel4 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         cmbStaffRole = new javax.swing.JComboBox<>();
-        jPanel1 = new javax.swing.JPanel();
+        jLabel5 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(null);
         getContentPane().add(txtStaffID);
-        txtStaffID.setBounds(400, 320, 224, 22);
+        txtStaffID.setBounds(600, 270, 240, 22);
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jLabel1.setText("Phone Number:");
         getContentPane().add(jLabel1);
-        jLabel1.setBounds(300, 360, 96, 20);
+        jLabel1.setBounds(500, 310, 110, 20);
         getContentPane().add(txtPhoneNumber);
-        txtPhoneNumber.setBounds(400, 360, 225, 22);
+        txtPhoneNumber.setBounds(600, 310, 240, 22);
 
         lblPassword.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblPassword.setText("Password:");
         getContentPane().add(lblPassword);
-        lblPassword.setBounds(300, 480, 61, 20);
+        lblPassword.setBounds(500, 430, 70, 20);
 
         txtSupervisorID.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -71,22 +71,22 @@ setTitle("Catering Ordering System - Registration");
             }
         });
         getContentPane().add(txtSupervisorID);
-        txtSupervisorID.setBounds(400, 440, 225, 22);
+        txtSupervisorID.setBounds(600, 390, 240, 22);
 
         txtPassword.setEchoChar('*');
         getContentPane().add(txtPassword);
-        txtPassword.setBounds(400, 480, 225, 22);
+        txtPassword.setBounds(600, 430, 240, 22);
 
         jLabel2.setFont(new java.awt.Font("Trebuchet MS", 1, 24)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(107, 17, 23));
         jLabel2.setText("Staff Registration");
         getContentPane().add(jLabel2);
-        jLabel2.setBounds(370, 200, 210, 29);
+        jLabel2.setBounds(570, 150, 220, 29);
 
         lblName.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblName.setText("Staff Name:");
         getContentPane().add(lblName);
-        lblName.setBounds(300, 280, 70, 20);
+        lblName.setBounds(500, 230, 80, 20);
 
         btnRegister.setBackground(new java.awt.Color(107, 17, 23));
         btnRegister.setForeground(new java.awt.Color(255, 255, 255));
@@ -97,9 +97,9 @@ setTitle("Catering Ordering System - Registration");
             }
         });
         getContentPane().add(btnRegister);
-        btnRegister.setBounds(300, 570, 90, 30);
+        btnRegister.setBounds(500, 520, 100, 30);
         getContentPane().add(txtName);
-        txtName.setBounds(400, 280, 224, 22);
+        txtName.setBounds(600, 230, 240, 22);
 
         btnClear.setBackground(new java.awt.Color(107, 17, 23));
         btnClear.setForeground(new java.awt.Color(255, 255, 255));
@@ -110,12 +110,12 @@ setTitle("Catering Ordering System - Registration");
             }
         });
         getContentPane().add(btnClear);
-        btnClear.setBounds(420, 570, 90, 30);
+        btnClear.setBounds(620, 520, 100, 30);
 
         lblStaffID.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblStaffID.setText("Staff ID:");
         getContentPane().add(lblStaffID);
-        lblStaffID.setBounds(300, 320, 48, 20);
+        lblStaffID.setBounds(500, 270, 60, 20);
 
         btnExit.setBackground(new java.awt.Color(107, 17, 23));
         btnExit.setForeground(new java.awt.Color(255, 255, 255));
@@ -126,25 +126,26 @@ setTitle("Catering Ordering System - Registration");
             }
         });
         getContentPane().add(btnExit);
-        btnExit.setBounds(540, 570, 90, 30);
+        btnExit.setBounds(740, 520, 100, 30);
 
         jLabel4.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jLabel4.setText("Staff Role:");
         getContentPane().add(jLabel4);
-        jLabel4.setBounds(300, 400, 70, 20);
+        jLabel4.setBounds(500, 350, 80, 20);
 
         jLabel3.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jLabel3.setText("Supervisor ID:");
         getContentPane().add(jLabel3);
-        jLabel3.setBounds(300, 440, 110, 20);
+        jLabel3.setBounds(500, 390, 120, 20);
 
         cmbStaffRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Waiter", "Chef", "Manager" }));
         getContentPane().add(cmbStaffRole);
-        cmbStaffRole.setBounds(400, 400, 140, 22);
+        cmbStaffRole.setBounds(600, 350, 150, 22);
 
-        jPanel1.setBackground(new java.awt.Color(246, 237, 217));
-        getContentPane().add(jPanel1);
-        jPanel1.setBounds(-50, 0, 1020, 810);
+        jLabel5.setIcon(new javax.swing.ImageIcon("C:\\Users\\This PC\\Downloads\\bg main.jpg")); // NOI18N
+        jLabel5.setText("jLabel5");
+        getContentPane().add(jLabel5);
+        jLabel5.setBounds(-40, 0, 1380, 750);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -256,7 +257,7 @@ setTitle("Catering Ordering System - Registration");
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
-    private javax.swing.JPanel jPanel1;
+    private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel lblName;
     private javax.swing.JLabel lblPassword;
     private javax.swing.JLabel lblStaffID;
