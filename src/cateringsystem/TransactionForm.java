@@ -4,41 +4,128 @@
  */
 package cateringsystem;
 
-
 /**
- *f^
+ *
  * @author User
  */
 public class TransactionForm extends javax.swing.JFrame {
-
+private int receiptCounter = 1;
     /**
      * Creates new form TransactionForm
      */
-    private int receiptCounter = 1;
-
-private void showCurrentReceipt() {
-    txtReceipt.setText(String.format("RCP%04d", receiptCounter));
-}
-
-
-private void startNewTransaction() {
-    receiptCounter++;
-    showCurrentReceipt();
-
-    javax.swing.table.DefaultTableModel model =
-            (javax.swing.table.DefaultTableModel) tblSelected.getModel();
-    model.setRowCount(0);
-    txtQuantity.setText("");
-    txtTotal.setText("0.00");
-    txtPay.setText("");
-    txtBalance.setText("0.00");
-}
-
     public TransactionForm() {
         initComponents();
-        receiptCounter = DetailTransaction.getNextReceiptNumber();
-        showCurrentReceipt();
+        setupForm();
     }
+private void setupForm() {
+    txtTotalPrice.setEditable(false);
+    txtBalance.setEditable(false);
+    txtReceiptNumber.setEditable(false);
+
+    generateReceiptNumber();
+
+    // Auto-calculate balance whenever Customer Pay changes
+    txtCustomerPay.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+        @Override
+        public void insertUpdate(javax.swing.event.DocumentEvent e) {
+            calculateBalance();
+        }
+
+        @Override
+        public void removeUpdate(javax.swing.event.DocumentEvent e) {
+            calculateBalance();
+        }
+         public void changedUpdate(javax.swing.event.DocumentEvent e) {
+            calculateBalance();
+        }
+    });
+}
+    private void generateReceiptNumber() {
+    int nextNum = DetailTransaction.getNextReceiptNumber();
+    txtReceiptNumber.setText(String.format("RCP%04d", nextNum));
+}
+
+    // Auto-calculate total whenever tblSelected rows change
+    private void tblPackageMouseClicked(java.awt.event.MouseEvent evt) {
+    int selectedRow = tblPackage.getSelectedRow();
+    if (selectedRow == -1) {
+        return;
+    }
+
+    String qtyText = txtQuantity.getText().trim();
+    if (qtyText.isEmpty()) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Please enter a quantity first.");
+        return;
+    }
+
+    try {
+        int quantity = Integer.parseInt(qtyText);
+        if (quantity <= 0) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Quantity must be greater than 0.");
+            return;
+        }
+
+        String packageName = tblPackage.getValueAt(selectedRow, 0).toString();
+        javax.swing.table.DefaultTableModel selectedModel =
+                (javax.swing.table.DefaultTableModel) tblSelected.getModel();
+
+        selectedModel.addRow(new Object[]{packageName, quantity});
+        txtQuantity.setText("");
+        calculateTotalPrice();
+    } catch (NumberFormatException ex) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Please enter a valid whole number for quantity.");
+    }
+}
+    private double getPriceByPackage(String packageName) {
+    for (int i = 0; i < tblPackage.getRowCount(); i++) {
+        String name = tblPackage.getValueAt(i, 0).toString().trim();
+        if (name.equalsIgnoreCase(packageName.trim())) {
+            String rawPrice = tblPackage.getValueAt(i, 1).toString()
+                    .replace("RM", "")
+                    .replace(",", "")
+                    .trim();
+            return Double.parseDouble(rawPrice);
+        }
+    }
+    return 0.0;
+}
+
+private void calculateTotalPrice() {
+    double total = 0.0;
+
+    for (int i = 0; i < tblSelected.getRowCount(); i++) {
+        Object pkgObj = tblSelected.getValueAt(i, 0);
+        Object qtyObj = tblSelected.getValueAt(i, 1);
+
+        if (pkgObj != null && qtyObj != null) {
+            double price = getPriceByPackage(pkgObj.toString());
+            int quantity = Integer.parseInt(qtyObj.toString().trim());
+            total += price * quantity;
+        }
+    }
+
+    txtTotalPrice.setText(String.format("%.2f", total));
+    calculateBalance();
+}
+
+    private void calculateBalance() {
+    String payText = txtCustomerPay.getText().replace("RM", "").trim();
+    String totalText = txtTotalPrice.getText().replace("RM", "").trim();
+
+    if (payText.isEmpty() || totalText.isEmpty()) {
+        txtBalance.setText("");
+        return;
+    }
+
+    try {
+        double customerPay = Double.parseDouble(payText);
+        double totalPrice = Double.parseDouble(totalText);
+        double balance = customerPay - totalPrice;
+        txtBalance.setText(String.format("%.2f", balance));
+    } catch (NumberFormatException ex) {
+        txtBalance.setText("");
+    }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -54,35 +141,35 @@ private void startNewTransaction() {
         jSeparator1 = new javax.swing.JSeparator();
         jPanel2 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        tblPackages = new javax.swing.JTable();
         jLabel3 = new javax.swing.JLabel();
-        txtQuantity = new javax.swing.JTextField();
-        jLabel4 = new javax.swing.JLabel();
-        jScrollPane2 = new javax.swing.JScrollPane();
-        tblSelected = new javax.swing.JTable();
         jLabel5 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
-        txtTotal = new javax.swing.JTextField();
-        jLabel7 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
         jLabel9 = new javax.swing.JLabel();
-        txtPay = new javax.swing.JTextField();
-        txtBalance = new javax.swing.JTextField();
-        txtReceipt = new javax.swing.JTextField();
+        jLabel10 = new javax.swing.JLabel();
+        txtQuantity = new javax.swing.JTextField();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblPackage = new javax.swing.JTable();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        tblSelected = new javax.swing.JTable();
         jLabel11 = new javax.swing.JLabel();
-        jLabel13 = new javax.swing.JLabel();
-        jLabel14 = new javax.swing.JLabel();
+        txtCustomerPay = new javax.swing.JTextField();
+        txtBalance = new javax.swing.JTextField();
+        txtReceiptNumber = new javax.swing.JTextField();
         btnSave = new javax.swing.JButton();
         btnReturn = new javax.swing.JButton();
+        jLabel4 = new javax.swing.JLabel();
+        txtTotalPrice = new javax.swing.JTextField();
+        jLabel12 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setMaximumSize(new java.awt.Dimension(920, 550));
+        setMinimumSize(new java.awt.Dimension(920, 550));
+        setPreferredSize(new java.awt.Dimension(920, 550));
 
         jPanel1.setBackground(new java.awt.Color(107, 17, 23));
-        jPanel1.setPreferredSize(new java.awt.Dimension(920, 550));
 
-        jLabel1.setBackground(new java.awt.Color(255, 255, 255));
-        jLabel1.setFont(new java.awt.Font("Times New Roman", 1, 36)); // NOI18N
+        jLabel1.setFont(new java.awt.Font("Times New Roman", 1, 30)); // NOI18N
         jLabel1.setForeground(new java.awt.Color(255, 255, 255));
         jLabel1.setText("Transaction");
 
@@ -93,40 +180,80 @@ private void startNewTransaction() {
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addContainerGap(384, Short.MAX_VALUE)
-                .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 14, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(125, 125, 125)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 309, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(88, 88, 88))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(84, 84, 84)
+                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 201, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(176, 176, 176))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
+                .addContainerGap(29, Short.MAX_VALUE)
+                .addComponent(jLabel1)
+                .addGap(26, 26, 26))
+            .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(jSeparator1)
-                .addContainerGap())
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(22, 22, 22)
-                .addComponent(jLabel1)
-                .addContainerGap(25, Short.MAX_VALUE))
+                .addGap(14, 14, 14))
         );
 
         jPanel2.setBackground(new java.awt.Color(246, 237, 217));
+        jPanel2.setMaximumSize(new java.awt.Dimension(920, 550));
+        jPanel2.setPreferredSize(new java.awt.Dimension(920, 550));
 
         jLabel2.setBackground(new java.awt.Color(107, 17, 23));
         jLabel2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel2.setText("List of the Available Packages and Menus");
+        jLabel2.setText("List of the Available Package and Menus");
         jLabel2.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(107, 17, 23), 5, true));
         jLabel2.setOpaque(true);
 
-        tblPackages.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
-        tblPackages.setFont(new java.awt.Font("Times New Roman", 0, 14)); // NOI18N
-        tblPackages.setModel(new javax.swing.table.DefaultTableModel(
+        jLabel3.setBackground(new java.awt.Color(107, 17, 23));
+        jLabel3.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jLabel3.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel3.setText("Balance");
+        jLabel3.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(107, 17, 23), 5, true));
+        jLabel3.setOpaque(true);
+
+        jLabel5.setBackground(new java.awt.Color(107, 17, 23));
+        jLabel5.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jLabel5.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel5.setText("List of Selected Package and Booking Details");
+        jLabel5.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(107, 17, 23), 5, true));
+        jLabel5.setOpaque(true);
+
+        jLabel6.setBackground(new java.awt.Color(107, 17, 23));
+        jLabel6.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jLabel6.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel6.setText("Receipt Number");
+        jLabel6.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(107, 17, 23), 5, true));
+        jLabel6.setOpaque(true);
+
+        jLabel8.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jLabel8.setText("Quantity  :");
+
+        jLabel9.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jLabel9.setText("RM");
+
+        jLabel10.setBackground(new java.awt.Color(107, 17, 23));
+        jLabel10.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jLabel10.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel10.setText("Customer Pay");
+        jLabel10.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(107, 17, 23), 5, true));
+        jLabel10.setOpaque(true);
+
+        txtQuantity.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+
+        tblPackage.setBackground(new java.awt.Color(204, 204, 204));
+        tblPackage.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(204, 204, 204), 5, true));
+        tblPackage.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        tblPackage.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {"Premium Package ", "RM 45.00", "Nasi, Ayam, Sayur, Buah"},
-                {"Deluxe Package", "RM 40.00", "Nasi, Daging, Sayur, Buah"},
-                {"Standard Package", "RM 35.00", "Nasi, Ayam, Sayur"}
+                {"Premium ", "RM 45.00", "Nasi, Ayam, Sayur, Buah"},
+                {"Deluxe", "RM 40.00", "Nasi, Daging, Sayur, Buah"},
+                {"Standard", "RM 35.00", "Nasi, Ayam, Sayur, Buah"},
+                {null, null, null}
             },
             new String [] {
                 "Package", "Price Per Pax", "Dish Details"
@@ -140,25 +267,10 @@ private void startNewTransaction() {
                 return types [columnIndex];
             }
         });
-        jScrollPane1.setViewportView(tblPackages);
+        tblPackage.setMaximumSize(new java.awt.Dimension(100, 60));
+        jScrollPane1.setViewportView(tblPackage);
 
-        jLabel3.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        jLabel3.setText("Quantity  :");
-
-        txtQuantity.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        txtQuantity.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtQuantityActionPerformed(evt);
-            }
-        });
-
-        jLabel4.setBackground(new java.awt.Color(107, 17, 23));
-        jLabel4.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        jLabel4.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel4.setText("List of Selected Package and Booking Details");
-        jLabel4.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(107, 17, 23), 5, true));
-        jLabel4.setOpaque(true);
-
+        tblSelected.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         tblSelected.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null},
@@ -167,7 +279,7 @@ private void startNewTransaction() {
                 {null, null}
             },
             new String [] {
-                "Package", "Quantity"
+                "Package ", "Quantity "
             }
         ) {
             Class[] types = new Class [] {
@@ -178,75 +290,26 @@ private void startNewTransaction() {
                 return types [columnIndex];
             }
         });
+        tblSelected.addPropertyChangeListener(new java.beans.PropertyChangeListener() {
+            public void propertyChange(java.beans.PropertyChangeEvent evt) {
+                tblSelectedPropertyChange(evt);
+            }
+        });
         jScrollPane2.setViewportView(tblSelected);
 
-        jLabel5.setBackground(new java.awt.Color(107, 17, 23));
-        jLabel5.setFont(new java.awt.Font("Times New Roman", 1, 20)); // NOI18N
-        jLabel5.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel5.setText("Total Price");
-        jLabel5.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(107, 17, 23), 5, true));
-        jLabel5.setOpaque(true);
-
-        jLabel6.setFont(new java.awt.Font("Times New Roman", 1, 20)); // NOI18N
-        jLabel6.setText("RM");
-
-        txtTotal.setEditable(false);
-        txtTotal.setBackground(new java.awt.Color(204, 204, 204));
-        txtTotal.setFont(new java.awt.Font("Times New Roman", 1, 24)); // NOI18N
-
-        jLabel7.setBackground(new java.awt.Color(107, 17, 23));
-        jLabel7.setFont(new java.awt.Font("Times New Roman", 1, 20)); // NOI18N
-        jLabel7.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel7.setText("Customer Pay");
-        jLabel7.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(107, 17, 23), 5, true));
-        jLabel7.setOpaque(true);
-
-        jLabel8.setBackground(new java.awt.Color(107, 17, 23));
-        jLabel8.setFont(new java.awt.Font("Times New Roman", 1, 20)); // NOI18N
-        jLabel8.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel8.setText("Balance");
-        jLabel8.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(107, 17, 23), 5, true));
-        jLabel8.setOpaque(true);
-
-        jLabel9.setBackground(new java.awt.Color(107, 17, 23));
-        jLabel9.setFont(new java.awt.Font("Times New Roman", 1, 20)); // NOI18N
-        jLabel9.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel9.setText("Receipt Number");
-        jLabel9.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(107, 17, 23), 5, true));
-        jLabel9.setOpaque(true);
-
-        txtPay.setFont(new java.awt.Font("Times New Roman", 1, 20)); // NOI18N
-        txtPay.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtPayActionPerformed(evt);
-            }
-        });
-        txtPay.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyReleased(java.awt.event.KeyEvent evt) {
-                txtPayKeyReleased(evt);
-            }
-        });
-
-        txtBalance.setEditable(false);
-        txtBalance.setFont(new java.awt.Font("Times New Roman", 1, 20)); // NOI18N
-        txtBalance.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtBalanceActionPerformed(evt);
-            }
-        });
-
-        txtReceipt.setEditable(false);
-        txtReceipt.setFont(new java.awt.Font("Times New Roman", 1, 20)); // NOI18N
-        txtReceipt.setText("RCP0001");
-
-        jLabel11.setFont(new java.awt.Font("Times New Roman", 1, 20)); // NOI18N
+        jLabel11.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jLabel11.setText("RM");
 
-        jLabel13.setFont(new java.awt.Font("Times New Roman", 1, 20)); // NOI18N
-        jLabel13.setText("RM");
+        txtCustomerPay.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
 
-        jLabel14.setFont(new java.awt.Font("Times New Roman", 1, 20)); // NOI18N
-        jLabel14.setText("RM");
+        txtBalance.setEditable(false);
+        txtBalance.setBackground(new java.awt.Color(204, 204, 204));
+        txtBalance.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+
+        txtReceiptNumber.setEditable(false);
+        txtReceiptNumber.setBackground(new java.awt.Color(204, 204, 204));
+        txtReceiptNumber.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        txtReceiptNumber.setText("RCP0001");
 
         btnSave.setBackground(new java.awt.Color(107, 17, 23));
         btnSave.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
@@ -268,229 +331,220 @@ private void startNewTransaction() {
             }
         });
 
+        jLabel4.setBackground(new java.awt.Color(107, 17, 23));
+        jLabel4.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jLabel4.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel4.setText("Total Price");
+        jLabel4.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(107, 17, 23), 5, true));
+        jLabel4.setOpaque(true);
+
+        txtTotalPrice.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+
+        jLabel12.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jLabel12.setText("RM");
+
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
-                .addContainerGap()
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel2)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 512, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                        .addGroup(jPanel2Layout.createSequentialGroup()
+                            .addComponent(jLabel2)
+                            .addGap(183, 183, 183))
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 514, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(jPanel2Layout.createSequentialGroup()
+                            .addGap(15, 15, 15)
+                            .addComponent(jLabel12)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                            .addComponent(txtTotalPrice, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jLabel6, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGroup(jPanel2Layout.createSequentialGroup()
+                            .addContainerGap()
+                            .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 112, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGap(12, 12, 12)
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(jPanel2Layout.createSequentialGroup()
-                                .addGap(14, 14, 14)
-                                .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txtTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 146, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(164, 164, 164)
-                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jLabel9, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jLabel8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jLabel7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addGap(22, 22, 22)
-                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 382, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addContainerGap())
                             .addGroup(jPanel2Layout.createSequentialGroup()
-                                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 315, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(0, 0, Short.MAX_VALUE))
-                            .addGroup(jPanel2Layout.createSequentialGroup()
+                                .addGap(12, 12, 12)
                                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addGroup(jPanel2Layout.createSequentialGroup()
-                                        .addComponent(jLabel3)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                        .addComponent(txtQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, 114, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addGroup(jPanel2Layout.createSequentialGroup()
+                                                .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                                .addComponent(txtQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, 96, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                            .addGroup(jPanel2Layout.createSequentialGroup()
+                                                .addComponent(jLabel9)
+                                                .addGap(27, 27, 27)
+                                                .addComponent(txtCustomerPay, javax.swing.GroupLayout.PREFERRED_SIZE, 117, javax.swing.GroupLayout.PREFERRED_SIZE)))
                                         .addGap(0, 0, Short.MAX_VALUE))
-                                    .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, 369, Short.MAX_VALUE))
-                                .addContainerGap())))
+                                    .addGroup(jPanel2Layout.createSequentialGroup()
+                                        .addComponent(jLabel11)
+                                        .addGap(27, 27, 27)
+                                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addGroup(jPanel2Layout.createSequentialGroup()
+                                                .addComponent(txtReceiptNumber, javax.swing.GroupLayout.PREFERRED_SIZE, 117, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                .addGap(0, 0, Short.MAX_VALUE))
+                                            .addComponent(txtBalance, javax.swing.GroupLayout.PREFERRED_SIZE, 117, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addGap(82, 82, 82)
+                                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                            .addComponent(btnReturn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                            .addComponent(btnSave, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                        .addGap(88, 88, 88))))))
                     .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addGroup(jPanel2Layout.createSequentialGroup()
-                                .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txtPay, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(jPanel2Layout.createSequentialGroup()
-                                .addComponent(jLabel14, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txtBalance))
-                            .addGroup(jPanel2Layout.createSequentialGroup()
-                                .addComponent(jLabel13, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txtReceipt)))
-                        .addContainerGap())))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(btnSave)
-                .addGap(18, 18, 18)
-                .addComponent(btnReturn)
-                .addContainerGap())
+                        .addGap(18, 18, 18)
+                        .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 376, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE))))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addGap(24, 24, 24)
+                        .addGap(17, 17, 17)
                         .addComponent(jLabel2)
-                        .addGap(8, 8, 8))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(txtQuantity, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.TRAILING))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)))
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addComponent(jLabel4)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 109, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 148, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(76, 76, 76)
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel4)
+                            .addComponent(jLabel10)
+                            .addComponent(jLabel9)
+                            .addComponent(txtCustomerPay, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGap(21, 21, 21)
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel8)
+                            .addComponent(txtQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addComponent(jLabel5)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addGap(35, 35, 35)
-                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jPanel2Layout.createSequentialGroup()
-                                .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(18, 18, 18)
-                                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                    .addComponent(jLabel14)
-                                    .addComponent(txtBalance, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                            .addGroup(jPanel2Layout.createSequentialGroup()
-                                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                    .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(jLabel11)
-                                    .addComponent(txtPay, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addGap(18, 18, 18)
-                                .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(20, 20, 20)
-                                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                    .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(jLabel13)
-                                    .addComponent(txtReceipt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
                         .addGap(18, 18, 18)
-                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(btnReturn)
-                            .addComponent(btnSave))
-                        .addContainerGap(27, Short.MAX_VALUE))
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addGap(84, 84, 84)
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(txtTotal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel6))
-                        .addGap(0, 0, Short.MAX_VALUE))))
+                            .addComponent(jLabel12)
+                            .addComponent(txtTotalPrice, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGap(4, 4, 4)
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel3)
+                            .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                .addComponent(jLabel11)
+                                .addComponent(txtBalance, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(btnSave)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(jLabel6)
+                            .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                .addComponent(txtReceiptNumber, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(btnReturn)))))
+                .addGap(122, 191, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(jPanel1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jPanel2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 977, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, 0)
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void txtQuantityActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtQuantityActionPerformed
-        // TODO add your handling code here:
-        int row = tblPackages.getSelectedRow();
-if (row == -1 || txtQuantity.getText().trim().isEmpty()) {
-    return;
-}
-
-String pkg = tblPackages.getValueAt(row, 0).toString();
-String priceText = tblPackages.getValueAt(row, 1).toString().replace("RM", "").trim();
-double price = Double.parseDouble(priceText);
-int qty = Integer.parseInt(txtQuantity.getText().trim());
-
-javax.swing.table.DefaultTableModel model =
-        (javax.swing.table.DefaultTableModel) tblSelected.getModel();
-model.addRow(new Object[]{pkg, qty});
-
-double currentTotal = txtTotal.getText().trim().isEmpty()
-        ? 0.0
-        : Double.parseDouble(txtTotal.getText().trim());
-double newTotal = currentTotal + (price * qty);
-txtTotal.setText(String.format("%.2f", newTotal));
-txtQuantity.setText("");
-
-    }//GEN-LAST:event_txtQuantityActionPerformed
-
-    private void txtPayActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPayActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtPayActionPerformed
-
-    private void txtPayKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtPayKeyReleased
-        // TODO add your handling code here:
-        try {
-    double total = Double.parseDouble(txtTotal.getText().trim());
-    double pay = Double.parseDouble(txtPay.getText().trim());
-    txtBalance.setText(String.format("%.2f", pay - total));
-} catch (NumberFormatException e) {
-    txtBalance.setText("0.00");
-}
-
-    }//GEN-LAST:event_txtPayKeyReleased
-
     private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
-        // TODO add your handling code here
-        javax.swing.table.DefaultTableModel model =
-                (javax.swing.table.DefaultTableModel) tblSelected.getModel();
-        StringBuilder items = new StringBuilder();
 
-        for (int i = 0; i < model.getRowCount(); i++) {
-            Object pkg = model.getValueAt(i, 0);
-            Object qty = model.getValueAt(i, 1);
-            if (pkg == null || qty == null) {
-                continue;
-            }
-            if (items.length() > 0) {
-                items.append(", ");
-            }
-            items.append(pkg.toString().trim()).append(" x").append(qty.toString().trim());
-        }
+    if (tblSelected.getRowCount() == 0) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Please select at least one package.");
+        return;
+    }
 
-        if (items.length() == 0) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Please select at least one package first.");
+    try {
+        String receiptNo = txtReceiptNumber.getText().trim();
+        double totalPrice = Double.parseDouble(txtTotalPrice.getText().trim());
+        double customerPay = Double.parseDouble(txtCustomerPay.getText().trim());
+        double balance = customerPay - totalPrice;
+
+        if (balance < 0) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Customer pay is less than total price.");
             return;
         }
 
-        try {
-            DetailTransaction.save(
-                    txtReceipt.getText().trim(),
-                    items.toString(),
-                    txtTotal.getText().trim(),
-                    txtPay.getText().trim(),
-                    txtBalance.getText().trim()
-            );
-            javax.swing.JOptionPane.showMessageDialog(this, "Transaction " + txtReceipt.getText() + " saved.");
-            startNewTransaction();
-        } catch (java.io.IOException e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Failed to save file: " + e.getMessage());
+        // Combine all rows from tblSelected into one string
+        StringBuilder itemsBuilder = new StringBuilder();
+        for (int i = 0; i < tblSelected.getRowCount(); i++) {
+            String pkg = tblSelected.getValueAt(i, 0).toString().trim();
+            String qty = tblSelected.getValueAt(i, 1).toString().trim();
+            if (i > 0) {
+                itemsBuilder.append(", ");
+            }
+            itemsBuilder.append(pkg).append(" x").append(qty);
         }
+
+        DetailTransaction.save(
+                receiptNo,
+                itemsBuilder.toString(),
+                String.format("%.2f", totalPrice),
+                String.format("%.2f", customerPay),
+                String.format("%.2f", balance)
+        );
+
+        javax.swing.JOptionPane.showMessageDialog(this, "Transaction " + receiptNo + " saved.");
+
+        clearFields();
+        generateReceiptNumber();
+    } catch (NumberFormatException ex) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Please enter a valid payment amount.");
+    } catch (java.io.IOException ex) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Failed to save file: " + ex.getMessage());
+    }
+}
+
+
+private void clearFields() {
+    txtQuantity.setText("");
+    txtTotalPrice.setText("");
+    txtCustomerPay.setText("");
+    txtBalance.setText("");
+
+    javax.swing.table.DefaultTableModel selectedModel =
+            (javax.swing.table.DefaultTableModel) tblSelected.getModel();
+    selectedModel.setRowCount(0);
+
 
     }//GEN-LAST:event_btnSaveActionPerformed
 
-    private void txtBalanceActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBalanceActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtBalanceActionPerformed
-
     private void btnReturnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReturnActionPerformed
-        // TODO add your handling code here:
-         new MainMenuPage().setVisible(true); // Tukar 'MainMenu' kepada nama JFrame Main Menu anda
+        new MainMenuPage().setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btnReturnActionPerformed
+
+    private void tblSelectedPropertyChange(java.beans.PropertyChangeEvent evt) {//GEN-FIRST:event_tblSelectedPropertyChange
+         if ("tableCellEditor".equals(evt.getPropertyName()) && !tblSelected.isEditing()) {
+        calculateTotalPrice();
+    }
+    }//GEN-LAST:event_tblSelectedPropertyChange
 
     /**
      * @param args the command line arguments
@@ -531,15 +585,14 @@ txtQuantity.setText("");
     private javax.swing.JButton btnReturn;
     private javax.swing.JButton btnSave;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel13;
-    private javax.swing.JLabel jLabel14;
+    private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
@@ -547,12 +600,12 @@ txtQuantity.setText("");
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JSeparator jSeparator1;
-    private javax.swing.JTable tblPackages;
+    private javax.swing.JTable tblPackage;
     private javax.swing.JTable tblSelected;
     private javax.swing.JTextField txtBalance;
-    private javax.swing.JTextField txtPay;
+    private javax.swing.JTextField txtCustomerPay;
     private javax.swing.JTextField txtQuantity;
-    private javax.swing.JTextField txtReceipt;
-    private javax.swing.JTextField txtTotal;
+    private javax.swing.JTextField txtReceiptNumber;
+    private javax.swing.JTextField txtTotalPrice;
     // End of variables declaration//GEN-END:variables
 }
