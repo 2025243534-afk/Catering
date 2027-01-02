@@ -176,9 +176,7 @@ private void calculateTotalPrice() {
         jLabel12 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setMaximumSize(new java.awt.Dimension(920, 550));
         setMinimumSize(new java.awt.Dimension(920, 550));
-        setPreferredSize(new java.awt.Dimension(920, 550));
 
         jPanel1.setBackground(new java.awt.Color(107, 17, 23));
 
@@ -558,9 +556,11 @@ private void clearFields() {
     }//GEN-LAST:event_btnSaveActionPerformed
 
     private void btnReturnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReturnActionPerformed
+                                              
         new MainMenuPage().setVisible(true);
-        this.dispose();
-    }//GEN-LAST:event_btnReturnActionPerformed
+    this.dispose();
+    }
+//GEN-LAST:event_btnReturnActionPerformed
 
     private void tblSelectedPropertyChange(java.beans.PropertyChangeEvent evt) {//GEN-FIRST:event_tblSelectedPropertyChange
          if ("tableCellEditor".equals(evt.getPropertyName()) && !tblSelected.isEditing()) {
