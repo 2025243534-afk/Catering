@@ -19,6 +19,8 @@ public class RegistrationPage extends javax.swing.JFrame {
         initComponents();
         setLocationRelativeTo(null);
 setTitle("Catering Ordering System - Registration");
+txtStaffID.setEditable(false);
+txtStaffID.setText(generateStaffID());
     }
 
     /**
@@ -179,7 +181,7 @@ setTitle("Catering Ordering System - Registration");
          
          String name = txtName.getText().trim();
          String phoneNum = txtPhoneNumber.getText().trim();
-         String staffID= txtStaffID.getText().trim();
+         String staffID = txtStaffID.getText().trim();
          String staffRole = cmbStaffRole.getSelectedItem().toString();
          String supervisorID = txtSupervisorID.getText().trim();
          String password = new String(txtPassword.getPassword()).trim();
@@ -208,7 +210,42 @@ setTitle("Catering Ordering System - Registration");
     }
 }
     }//GEN-LAST:event_btnRegisterActionPerformed
+private String generateStaffID() {
+    int nextID = 1;
 
+    try {
+        java.io.File file = new java.io.File("users.txt");
+
+        if (file.exists()) {
+            java.util.Scanner sc = new java.util.Scanner(file);
+
+            while (sc.hasNextLine()) {
+                String line = sc.nextLine();
+
+                String[] data = line.split(",");
+
+                if (data.length >= 2) {
+                    String id = data[1];
+
+                    if (id.startsWith("STF")) {
+                        int number = Integer.parseInt(id.substring(3));
+
+                        if (number >= nextID) {
+                            nextID = number + 1;
+                        }
+                    }
+                }
+            }
+
+            sc.close();
+        }
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this, "Error generating Staff ID.");
+    }
+
+    return String.format("STF%03d", nextID);
+}
     private void txtSupervisorIDActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSupervisorIDActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtSupervisorIDActionPerformed

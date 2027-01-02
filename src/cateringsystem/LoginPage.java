@@ -128,6 +128,9 @@ if (UserAccount.login(staffID, password)) {
             JOptionPane.INFORMATION_MESSAGE);
             MainMenuPage main = new MainMenuPage(staffID);
             main.setVisible(true);
+
+            System.out.println("MAIN MENU OPENED");
+
             this.dispose(); // Close LoginForm
 } else {
     JOptionPane.showMessageDialog(this,
